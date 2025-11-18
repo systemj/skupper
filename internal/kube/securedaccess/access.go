@@ -82,6 +82,8 @@ func NewSecuredAccessManager(clients internalclient.Clients, certMgr certificate
 			}
 		} else if accessType == ACCESS_TYPE_NODEPORT {
 			mgr.enabledAccessTypes[accessType] = newNodeportAccess(mgr, config.ClusterHost)
+		} else if accessType == ACCESS_TYPE_MANUAL {
+			mgr.enabledAccessTypes[accessType] = newManualAccess(mgr, config.ClusterHost)
 		} else if accessType == ACCESS_TYPE_LOCAL {
 			mgr.enabledAccessTypes[accessType] = newLocalAccess(mgr)
 		}

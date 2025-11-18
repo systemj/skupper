@@ -16,6 +16,7 @@ const ACCESS_TYPE_INGRESS_NGINX = "ingress-nginx"
 const ACCESS_TYPE_CONTOUR_HTTP_PROXY = "contour-http-proxy"
 const ACCESS_TYPE_GATEWAY = "gateway"
 const ACCESS_TYPE_LOCAL = "local"
+const ACCESS_TYPE_MANUAL = "manual"
 
 type Config struct {
 	EnabledAccessTypes []string
@@ -46,6 +47,10 @@ func (c *Config) Verify() error {
 	if c.isEnabled("nodeport") && c.ClusterHost == "" {
 		return fmt.Errorf("Cluster host must be set to enable nodeport access type.")
 	}
+	// if manual is in enabled list, check that clusterhost is set
+	if c.isEnabled("manual") && c.ClusterHost == "" {
+		return fmt.Errorf("Cluster host must be set to enable manual access type.")
+	}
 	// if gateway is in enabled list, check that the class is set
 	if c.isEnabled("gateway") && c.GatewayClass == "" {
 		return fmt.Errorf("Gateway class must be set to enable gateway access type.")
@@ -72,7 +77,7 @@ func BoundConfig(flags *flag.FlagSet) (*Config, error) {
 	c := &Config{}
 	iflag.MultiStringVar(flags, &c.EnabledAccessTypes, "enabled-access-types", "SKUPPER_ENABLED_ACCESS_TYPES", defaultEnabledAccessTypes(), "The access types which should be enabled for sites to choose from.")
 	iflag.StringVar(flags, &c.DefaultAccessType, "default-access-type", "SKUPPER_DEFAULT_ACCESS_TYPE", "", "The default access type.")
-	iflag.StringVar(flags, &c.ClusterHost, "cluster-host", "SKUPPER_CLUSTER_HOST", "", "The hostname or IP address through which the cluster can be reached. Required for configuring nodeport as an access type.")
+	iflag.StringVar(flags, &c.ClusterHost, "cluster-host", "SKUPPER_CLUSTER_HOST", "", "The hostname or IP address through which the cluster can be reached. Required for configuring nodeport or manual as an access type.")
 	iflag.StringVar(flags, &c.IngressDomain, "ingress-domain", "SKUPPER_INGRESS_DOMAIN", "", "The domain to use in constructing the fully qualified hostname for Ingress resources, through which the ingress controller can be reached. Only used when selecting ingress-nginx as an access type.")
 	iflag.StringVar(flags, &c.HttpProxyDomain, "http-proxy-domain", "SKUPPER_HTTP_PROXY_DOMAIN", "", "The domain to use in constructing the fully qualified hostname for contour HttpProxy resources, through which the contour controller can be reached. Only used when selecting contour-http-proxy as an access type.")
 	iflag.StringVar(flags, &c.GatewayDomain, "gateway-domain", "SKUPPER_GATEWAY_DOMAIN", "", "The domain to use in constructing the fully qualified hostname for TLSRoutes resources. Only used when selecting gateway as an access type.")
